@@ -1,0 +1,285 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full 7 Screens NFC App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f6;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* KHUNG ĐIỆN THOẠI CHUNG */
+        .phone-wrapper { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 30px; }
+        .phone {
+            width: 280px; height: 580px;
+            background-color: white; border: 10px solid #2c3e50; border-radius: 35px;
+            position: relative; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .status-bar {
+            height: 25px; background-color: #1565c0; color: white; font-size: 10px;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 15px;
+        }
+        .figure-label { font-weight: bold; color: #333; font-size: 14px; }
+
+        /* --- SCREEN 1: LOGIN --- */
+        .scr-login { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: white; }
+        .logo-box { width: 80px; height: 80px; background: #e3f2fd; border-radius: 20px; display: flex; justify-content: center; align-items: center; font-size: 40px; margin-bottom: 20px; color: #1565c0; }
+        .inp { width: 90%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9; }
+        .btn-primary { width: 100%; padding: 12px; background: #1565c0; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* --- SCREEN 2: DASHBOARD (HOME) --- */
+        .scr-home { height: 100%; background: #f5f7fa; }
+        .home-header { background: #1565c0; padding: 20px; color: white; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .user-welcome { font-size: 18px; font-weight: bold; }
+        .role-badge { font-size: 11px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 10px; }
+        .big-btn-scan {
+            margin: 20px; height: 120px; background: linear-gradient(135deg, #42a5f5, #1565c0);
+            border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; box-shadow: 0 10px 20px rgba(21, 101, 192, 0.3);
+        }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
+        .menu-item { background: white; padding: 15px; border-radius: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .menu-icon { font-size: 24px; margin-bottom: 5px; color: #1565c0; }
+        .menu-text { font-size: 12px; color: #555; font-weight: bold; }
+
+        /* --- SCREEN 3: SCANNING --- */
+        .scr-scan { height: 100%; background: #263238; display: flex; flex-direction: column; align-items: center; color: white; }
+        .pulse-circle {
+            width: 120px; height: 120px; border: 2px solid rgba(255,255,255,0.5); border-radius: 50%;
+            margin-top: 100px; display: flex; justify-content: center; align-items: center; font-size: 40px;
+            box-shadow: 0 0 0 0 rgba(255,255,255, 0.7); animation: pulse-white 2s infinite;
+        }
+        @keyframes pulse-white {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 30px rgba(255, 255, 255, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* --- SCREEN 4: SCAN RESULT --- */
+        .scr-result { height: 100%; background: rgba(0,0,0,0.5); position: relative; }
+        .modal-result {
+            position: absolute; bottom: 0; width: 100%; background: white; border-top-left-radius: 25px; border-top-right-radius: 25px;
+            padding: 25px; box-sizing: border-box; animation: slideUp 0.4s ease;
+        }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; border-bottom: 1px dashed #eee; padding-bottom: 5px; }
+        .lbl { color: #888; } .val { font-weight: bold; color: #333; }
+        .val.success { color: #2e7d32; }
+
+        /* --- SCREEN 5: LIST --- */
+        .scr-list { height: 100%; background: #f5f5f5; }
+        .list-search { padding: 15px; background: #1565c0; }
+        .search-inp { width: 100%; padding: 8px; border-radius: 5px; border: none; font-size: 12px; }
+        .list-items { padding: 15px; overflow-y: auto; height: 450px; }
+        .card-item { background: white; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+        .avatar { width: 35px; height: 35px; background: #e3f2fd; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; color: #1565c0; margin-right: 10px; }
+
+        /* --- SCREEN 6: ADD NEW --- */
+        .scr-add { height: 100%; background: white; }
+        .header-simple { padding: 15px; background: white; border-bottom: 1px solid #eee; font-weight: bold; text-align: center; color: #333; }
+        .form-area { padding: 20px; }
+        .form-label { font-size: 12px; color: #666; margin-bottom: 5px; display: block; }
+
+        /* --- SCREEN 7: POS SIMULATION --- */
+        .scr-pos { height: 100%; background: #212121; color: white; display: flex; flex-direction: column; align-items: center; }
+        .pos-amount { font-size: 32px; font-weight: bold; margin-top: 40px; color: #4caf50; }
+        .pos-card { width: 200px; height: 120px; background: linear-gradient(45deg, #ff6f00, #ffca28); border-radius: 15px; margin-top: 30px; position: relative; padding: 15px; box-sizing: border-box; }
+        .chip { width: 30px; height: 20px; background: #d4af37; border-radius: 4px; margin-bottom: 10px; }
+        .pos-status { margin-top: 40px; padding: 10px 20px; background: #333; border-radius: 20px; font-size: 12px; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:41</span><span>🔋 100%</span></div>
+            <div class="scr-login">
+                <div class="logo-box">📡</div>
+                <h3 style="margin: 0 0 20px 0; color:#333;">NFC SYSTEM</h3>
+                <input class="inp" type="text" placeholder="Username" value="admin_system">
+                <input class="inp" type="password" placeholder="Password" value="••••••••">
+                <button class="btn-primary">ĐĂNG NHẬP</button>
+            </div>
+        </div>
+        <div class="figure-label">Hình 1: Đăng nhập</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:42</span><span>🔋 99%</span></div>
+            <div class="scr-home">
+                <div class="home-header">
+                    <div class="user-welcome">Hi, Thái Trung 👋</div>
+                    <div class="role-badge">Admin / Manager</div>
+                </div>
+                <div class="big-btn-scan">
+                    <div style="font-size: 30px; margin-bottom: 5px;">📡</div>
+                    <div style="font-weight: bold;">QUÉT THẺ NFC</div>
+                    <div style="font-size: 11px; opacity: 0.8;">Chạm để bắt đầu</div>
+                </div>
+                <div class="grid-menu">
+                    <div class="menu-item">
+                        <div class="menu-icon">📋</div>
+                        <div class="menu-text">Danh sách thẻ</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">💳</div>
+                        <div class="menu-text">Giả lập POS</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">📊</div>
+                        <div class="menu-text">Báo cáo</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-icon">⚙️</div>
+                        <div class="menu-text">Cài đặt</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="figure-label">Hình 2: Trang chủ (Dashboard)</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:43</span><span>🔋 98%</span></div>
+            <div class="scr-scan">
+                <div style="margin-top: 30px; font-weight: bold;">Đang tìm thẻ...</div>
+                <div class="pulse-circle">📡</div>
+                <div style="margin-top: 50px; font-size: 13px; color: #ccc; text-align: center; padding: 0 30px;">
+                    Giữ thẻ của bạn gần mặt sau điện thoại để đọc dữ liệu.
+                </div>
+                <div style="margin-top: auto; margin-bottom: 30px; padding: 10px 30px; background: rgba(255,255,255,0.1); border-radius: 20px; font-size: 12px;">Hủy bỏ</div>
+            </div>
+        </div>
+        <div class="figure-label">Hình 3: Giao diện Quét thẻ</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:43</span><span>🔋 98%</span></div>
+            <div class="scr-scan">
+                <div class="pulse-circle" style="border-color: #4caf50; color: #4caf50;">✅</div>
+                <div class="modal-result">
+                    <div style="text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 20px; color: #1565c0;">THÔNG TIN THẺ</div>
+                    <div class="info-row"><span class="lbl">UID:</span><span class="val">A1:B2:C3:D4</span></div>
+                    <div class="info-row"><span class="lbl">Chủ thẻ:</span><span class="val">Nguyễn Minh Khang</span></div>
+                    <div class="info-row"><span class="lbl">Loại thẻ:</span><span class="val">Mifare Classic 1K</span></div>
+                    <div class="info-row"><span class="lbl">Số dư:</span><span class="val success">500,000 VND</span></div>
+                    <div class="info-row"><span class="lbl">Trạng thái:</span><span class="val success">Active</span></div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn-primary" style="background: #e0e0e0; color: #333; margin:0;">Đóng</button>
+                        <button class="btn-primary" style="margin:0;">Lưu thẻ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="figure-label">Hình 4: Kết quả sau khi quét</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:45</span><span>🔋 95%</span></div>
+            <div class="scr-list">
+                <div class="list-search">
+                    <div style="color: white; font-weight: bold; margin-bottom: 10px;">Quản lý thẻ</div>
+                    <input class="search-inp" type="text" placeholder="🔍 Tìm theo tên hoặc UID...">
+                </div>
+                <div class="list-items">
+                    <div class="card-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="avatar">K</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 13px;">Nguyễn Minh Khang</div>
+                                <div style="font-size: 10px; color: #888;">UID: A1:B2:C3:D4</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; font-weight: bold; color: #2e7d32;">500k</div>
+                    </div>
+                    <div class="card-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="avatar">T</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 13px;">Thái Đức Trung</div>
+                                <div style="font-size: 10px; color: #888;">UID: F5:E4:D3:C2</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; font-weight: bold; color: #2e7d32;">1.2tr</div>
+                    </div>
+                    <div class="card-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="avatar" style="background: #ffebee; color: #c62828;">H</div>
+                            <div>
+                                <div style="font-weight: bold; font-size: 13px;">Thẻ Khách Hùng</div>
+                                <div style="font-size: 10px; color: #888;">UID: 99:88:77:66</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; font-weight: bold; color: #c62828;">0đ</div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 20px; right: 20px; width: 50px; height: 50px; background: #1565c0; border-radius: 50%; color: white; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">+</div>
+            </div>
+        </div>
+        <div class="figure-label">Hình 5: Danh sách thẻ</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar"><span>VN Mobifone</span><span>09:46</span><span>🔋 94%</span></div>
+            <div class="scr-add">
+                <div class="header-simple">
+                    <span style="float: left; color: #1565c0;">&lt; Back</span> Thêm thẻ mới
+                </div>
+                <div class="form-area">
+                    <span class="form-label">Mã định danh (UID)</span>
+                    <input class="inp" type="text" value="A1:B2:C3:D4" style="background: #eee; width: 100%; box-sizing: border-box;" readonly>
+                    
+                    <span class="form-label">Tên chủ thẻ</span>
+                    <input class="inp" type="text" placeholder="Nhập tên khách hàng" style="width: 100%; box-sizing: border-box;">
+
+                    <span class="form-label">Số tiền khởi tạo</span>
+                    <input class="inp" type="number" placeholder="VNĐ" style="width: 100%; box-sizing: border-box;">
+
+                    <span class="form-label">Ghi chú</span>
+                    <textarea class="inp" rows="3" style="width: 100%; box-sizing: border-box;"></textarea>
+
+                    <button class="btn-primary">LƯU THÔNG TIN</button>
+                </div>
+            </div>
+        </div>
+        <div class="figure-label">Hình 6: Form Thêm mới thẻ</div>
+    </div>
+
+    <div class="phone-wrapper">
+        <div class="phone">
+            <div class="status-bar" style="background: #111;"><span>VN Mobifone</span><span>09:50</span><span>🔋 90%</span></div>
+            <div class="scr-pos">
+                <div style="margin-top: 30px; font-size: 14px; opacity: 0.7;">POS TERMINAL MODE</div>
+                <div class="pos-amount">150,000 đ</div>
+                <div style="font-size: 12px; color: #aaa;">Đang chờ thanh toán...</div>
+
+                <div class="pos-card">
+                    <div class="chip"></div>
+                    <div style="font-size: 12px; color: white; opacity: 0.9;">NFC MEMBER CARD</div>
+                    <div style="margin-top: 20px; font-size: 16px; letter-spacing: 2px;">•••• •••• •••• 1234</div>
+                </div>
+
+                <div class="pulse-circle" style="width: 80px; height: 80px; margin-top: 40px; border-color: #4caf50;">📶</div>
+                
+                <div class="pos-status">Ready to Tap</div>
+                
+                <button style="margin-top: auto; margin-bottom: 20px; background: #d32f2f; color: white; border: none; padding: 10px 30px; border-radius: 20px;">Hủy giao dịch</button>
+            </div>
+        </div>
+        <div class="figure-label">Hình 7: Giả lập POS (US05)</div>
+    </div>
+
+</body>
+</html>
